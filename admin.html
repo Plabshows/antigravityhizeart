@@ -345,12 +345,17 @@
       async handleLogin() {
         this.loading = true;
         this.authError = '';
-        const { error } = await window.supabase.auth.signInWithPassword({
+        const { data, error } = await window.supabase.auth.signInWithPassword({
           email: this.loginEmail,
           password: this.loginPassword,
         });
-        if (error) this.authError = error.message;
-        else this.loginPassword = '';
+        if (error) {
+          this.authError = error.message;
+        } else {
+          this.loginPassword = '';
+          this.session = data.session;
+          this.fetchData();
+        }
         this.loading = false;
       },
 
