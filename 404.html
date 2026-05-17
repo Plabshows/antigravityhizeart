@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | HIZE ART</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/src/tailwind.config.js"></script>
+  <style>body { background-color:#F9F9F7; font-family:'Hanken Grotesk',sans-serif; }</style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-5 text-center">
+  <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#4a4a4a;" class="mb-4">404</p>
+  <h1 class="font-sans font-bold text-black mb-4" style="font-size:clamp(32px,5vw,64px);line-height:1.05;letter-spacing:-0.03em;">Page not found.</h1>
+  <p class="font-serif text-[#4a4a4a] mb-10" style="font-size:19px;">The page you're looking for doesn't exist or has been moved.</p>
+  <div class="flex flex-col sm:flex-row gap-4">
+    <a href="/" style="display:inline-flex;align-items:center;justify-content:center;background:#000;color:#fff;padding:14px 32px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">Go Home</a>
+    <a href="/works.html" style="display:inline-flex;align-items:center;justify-content:center;border:1px solid #000;padding:14px 32px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">View Works</a>
+    <a href="/contact.html" style="display:inline-flex;align-items:center;justify-content:center;border:1px solid #000;padding:14px 32px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">Contact</a>
+  </div>
+  <script type="module">
+    import { setupNav, setupFooter } from '/src/shared.js';
+    setupNav();
+    setupFooter();
+  </script>
+</body>
+</html>

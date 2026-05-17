@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>HIZE ART — Supabase Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script type="module">
+  import { supabase } from '/src/supabase-client.js';
+  window.supabase = supabase; // Expose for Vue
+</script>
+<style>
+  body { font-family: 'Hanken Grotesk', sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh; }
+  .btn { padding: 10px 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border: none; border-radius: 4px; transition: all 0.2s; }
+  .btn-primary { background: #fff; color: #000; }
+  .btn-primary:hover { background: #E24A3B; color: #fff; }
+  .btn-danger { background: #E24A3B; color: #fff; }
+  .btn-danger:hover { background: #c93d2e; }
+  .btn-ghost { background: #1e1e1e; color: #aaa; border: 1px solid #333; }
+  .btn-ghost:hover { color: #fff; border-color: #fff; }
+  .field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #aaa; margin-bottom: 6px; }
+  .field input, .field select, .field textarea { width: 100%; background: #111; border: 1px solid #333; color: #fff; padding: 10px 12px; font-size: 14px; border-radius: 4px; outline: none; font-family: inherit; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #555; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; display: flex; align-items: center; justify-content: center; }
+  .modal-box { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; width: 600px; max-width: 95vw; max-height: 90vh; overflow-y: auto; padding: 28px; }
+  
+  .upload-area { border: 2px dashed #333; border-radius: 6px; padding: 24px; text-align: center; cursor: pointer; transition: border-color .2s; }
+  .upload-area:hover, .upload-area.drag { border-color: #fff; }
+  
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #fff; color: #000; padding: 12px 20px; border-radius: 4px; font-size: 13px; font-weight: 700; z-index: 200; transform: translateY(100px); opacity: 0; transition: all 0.3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.err { background: #E24A3B; color: #fff; }
+  
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #111; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <!-- TOAST -->
+  <div :class="['toast', { show: toast.show, err: toast.isError }]">{{ toast.message }}</div>
+
+  <!-- LOGIN SCREEN -->
+  <div v-if="!session" class="flex flex-col items-center justify-center min-h-screen gap-4">
+    <h1 class="text-2xl font-bold tracking-tight">HIZE ART · Admin</h1>
+    <form @submit.prevent="handleLogin" class="flex flex-col gap-4 w-full max-w-xs">
+      <input type="email" v-model="loginEmail" placeholder="Email" class="w-full bg-[#1a1a1a] border border-[#333] text-white p-3 rounded outline-none focus:border-white" required>
+      <input type="password" v-model="loginPassword" placeholder="Password" class="w-full bg-[#1a1a1a] border border-[#333] text-white p-3 rounded outline-none focus:border-white" required>
+      <button type="submit" class="btn btn-primary w-full" :disabled="loading">
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+    <p v-if="authError" class="text-[#E24A3B] text-sm">{{ authError }}</p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div v-else class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-[#141414] border-r border-[#222] flex flex-col flex-shrink-0">
+      <div class="p-6 border-b border-[#222] font-bold text-lg">HIZE ART</div>
+      <nav class="flex-1 py-4">
+        <a @click="currentTab = 'works'" :class="['block px-6 py-3 cursor-pointer transition-colors', currentTab === 'works' ? 'text-white bg-[#1e1e1e]' : 'text-gray-400 hover:text-white']">🖼 Works</a>
+        <a @click="currentTab = 'projects'" :class="['block px-6 py-3 cursor-pointer transition-colors', currentTab === 'projects' ? 'text-white bg-[#1e1e1e]' : 'text-gray-400 hover:text-white']">📁 Projects</a>
+        <a @click="currentTab = 'exhibitions'" :class="['block px-6 py-3 cursor-pointer transition-colors', currentTab === 'exhibitions' ? 'text-white bg-[#1e1e1e]' : 'text-gray-400 hover:text-white']">🌍 Exhibitions</a>
+        <a @click="currentTab = 'settings'" :class="['block px-6 py-3 cursor-pointer transition-colors', currentTab === 'settings' ? 'text-white bg-[#1e1e1e]' : 'text-gray-400 hover:text-white']">⚙️ Textos Web</a>
+      </nav>
+      <div class="p-4 border-t border-[#222]">
+        <button @click="handleLogout" class="w-full py-2 text-xs font-bold tracking-widest text-gray-400 uppercase border border-[#333] rounded hover:border-white hover:text-white transition-colors">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-8 bg-[#0f0f0f]">
+      
+      <!-- WORKS TAB -->
+      <div v-if="currentTab === 'works'">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-2xl font-bold">Works</h2>
+          <button @click="openModal('works')" class="btn btn-primary">+ Añadir Obra</button>
+        </div>
+        <div v-if="loadingData" class="text-gray-500">Cargando...</div>
+        <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div v-for="work in items.works" :key="work.id" class="bg-[#1a1a1a] border border-[#222] rounded overflow-hidden flex flex-col">
+            <img :src="getPublicUrl(work.image)" class="w-full aspect-[4/3] object-cover bg-[#111]" @error="e=>e.target.style.display='none'">
+            <div class="p-4 flex-1">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded bg-[#222] text-gray-400 mb-2" :class="{'bg-[#1a3a1a] text-[#4caf50]': work.availability === 'Available'}">{{ work.availability || '—' }}</span>
+              <h4 class="text-sm font-bold truncate mb-1">{{ work.title }}</h4>
+              <p class="text-xs text-gray-500">{{ work.category }} · {{ work.year }}</p>
+            </div>
+            <div class="flex gap-2 p-3 border-t border-[#222]">
+              <button @click="openModal('works', work)" class="flex-1 btn btn-ghost !py-1 !px-2 !text-[10px]">Editar</button>
+              <button @click="deleteItem('works', work.id)" class="flex-1 btn btn-danger !py-1 !px-2 !text-[10px]">Borrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS TAB -->
+      <div v-if="currentTab === 'projects'">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-2xl font-bold">Projects</h2>
+          <button @click="openModal('projects')" class="btn btn-primary">+ Añadir Proyecto</button>
+        </div>
+        <div v-if="loadingData" class="text-gray-500">Cargando...</div>
+        <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div v-for="project in items.projects" :key="project.id" class="bg-[#1a1a1a] border border-[#222] rounded overflow-hidden flex flex-col">
+            <img :src="getPublicUrl(project.image)" class="w-full aspect-[4/3] object-cover bg-[#111]" @error="e=>e.target.style.display='none'">
+            <div class="p-4 flex-1">
+              <h4 class="text-sm font-bold truncate mb-1">{{ project.title }}</h4>
+              <p class="text-xs text-gray-500">{{ project.location }} · {{ project.year }}</p>
+            </div>
+            <div class="flex gap-2 p-3 border-t border-[#222]">
+              <button @click="openModal('projects', project)" class="flex-1 btn btn-ghost !py-1 !px-2 !text-[10px]">Editar</button>
+              <button @click="deleteItem('projects', project.id)" class="flex-1 btn btn-danger !py-1 !px-2 !text-[10px]">Borrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXHIBITIONS TAB -->
+      <div v-if="currentTab === 'exhibitions'">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-2xl font-bold">Exhibitions</h2>
+          <button @click="openModal('exhibitions')" class="btn btn-primary">+ Añadir Exposición</button>
+        </div>
+        <div v-if="loadingData" class="text-gray-500">Cargando...</div>
+        <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div v-for="exh in items.exhibitions" :key="exh.id" class="bg-[#1a1a1a] border border-[#222] rounded overflow-hidden flex flex-col p-4">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded bg-[#222] text-gray-400 mb-3 w-fit">{{ exh.type }}</span>
+            <h4 class="text-sm font-bold truncate mb-1">{{ exh.title }}</h4>
+            <p class="text-xs text-gray-500">{{ exh.location }} · {{ exh.year }}</p>
+            <div class="flex gap-2 mt-4 pt-4 border-t border-[#222]">
+              <button @click="openModal('exhibitions', exh)" class="flex-1 btn btn-ghost !py-1 !px-2 !text-[10px]">Editar</button>
+              <button @click="deleteItem('exhibitions', exh.id)" class="flex-1 btn btn-danger !py-1 !px-2 !text-[10px]">Borrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB (Texts) -->
+      <div v-if="currentTab === 'settings'">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-2xl font-bold">Textos Dinámicos</h2>
+          <button @click="saveSettings" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+        <div class="max-w-2xl bg-[#1a1a1a] border border-[#222] rounded p-6">
+          <p class="text-gray-400 text-sm mb-6">Aquí puedes modificar los textos generales que aparecen en la web. (Requiere crear los registros correspondientes en la tabla `site_settings` si no existen).</p>
+          
+          <div class="flex flex-col gap-6">
+            <div class="field">
+              <label>Hero Title (Home)</label>
+              <input type="text" v-model="settings.hero_title" placeholder="Ej: Abstract geometry and structural chaos.">
+            </div>
+            <div class="field">
+              <label>About Subtitle (Home)</label>
+              <textarea v-model="settings.about_subtitle" placeholder="Ej: Hize explores the intersection of graffiti..."></textarea>
+            </div>
+            <div class="field">
+              <label>Contact Email</label>
+              <input type="email" v-model="settings.contact_email" placeholder="studio@hizeart.com">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div v-if="modal.isOpen" class="modal-overlay" @click.self="closeModal">
+    <div class="modal-box">
+      <h3 class="text-xl font-bold mb-6">{{ modal.isEditing ? 'Editar' : 'Añadir' }} · <span class="capitalize">{{ modal.type }}</span></h3>
+      
+      <form @submit.prevent="saveModalItem" class="flex flex-col gap-4">
+        
+        <!-- WORKS FORM -->
+        <template v-if="modal.type === 'works'">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="field"><label>Título</label><input type="text" v-model="modal.form.title" required></div>
+            <div class="field"><label>Año</label><input type="text" v-model="modal.form.year"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="field">
+              <label>Categoría</label>
+              <select v-model="modal.form.category" required>
+                <option>Canvas</option>
+                <option>Mural</option>
+                <option>Graffiti</option>
+                <option>VR Art</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Disponibilidad</label>
+              <select v-model="modal.form.availability">
+                <option>Available</option>
+                <option>Sold</option>
+                <option>Selected work</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Técnica</label><input type="text" v-model="modal.form.technique"></div>
+          <div class="field"><label>Tamaño</label><input type="text" v-model="modal.form.size"></div>
+          <div class="field"><label>Precio</label><input type="text" v-model="modal.form.price"></div>
+          <div class="field"><label>Descripción</label><textarea v-model="modal.form.description"></textarea></div>
+        </template>
+
+        <!-- PROJECTS FORM -->
+        <template v-if="modal.type === 'projects'">
+          <div class="field"><label>Título</label><input type="text" v-model="modal.form.title" required></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="field"><label>Año</label><input type="text" v-model="modal.form.year"></div>
+            <div class="field"><label>Ubicación</label><input type="text" v-model="modal.form.location"></div>
+          </div>
+          <div class="field"><label>Descripción</label><textarea v-model="modal.form.description"></textarea></div>
+        </template>
+
+        <!-- EXHIBITIONS FORM -->
+        <template v-if="modal.type === 'exhibitions'">
+          <div class="field"><label>Título</label><input type="text" v-model="modal.form.title" required></div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="field"><label>Año</label><input type="text" v-model="modal.form.year"></div>
+            <div class="field">
+              <label>Tipo</label>
+              <select v-model="modal.form.type">
+                <option>Exhibition</option>
+                <option>Brand Collaboration</option>
+                <option>International Project</option>
+                <option>Mural</option>
+                <option>Digital Performance</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Ubicación</label><input type="text" v-model="modal.form.location"></div>
+          <div class="field"><label>Descripción</label><textarea v-model="modal.form.description"></textarea></div>
+        </template>
+
+        <!-- IMAGE UPLOAD (For Works and Projects) -->
+        <div v-if="modal.type === 'works' || modal.type === 'projects'" class="field mt-2">
+          <label>Imagen Principal</label>
+          <div class="upload-area" :class="{'drag': isDragging}" @dragover.prevent="isDragging = true" @dragleave.prevent="isDragging = false" @drop.prevent="handleDrop" @click="$refs.fileInput.click()">
+            <p v-if="uploadingImg">Subiendo al servidor...</p>
+            <div v-else>
+              <p>Haz clic o arrastra una imagen</p>
+              <p class="text-[11px] text-[#555] mt-1">Sube directo a Supabase Storage</p>
+            </div>
+            <input type="file" ref="fileInput" class="hidden" accept="image/*" @change="handleFileSelect">
+          </div>
+          <img v-if="modal.form.image" :src="getPublicUrl(modal.form.image)" class="w-full mt-4 rounded border border-[#333] max-h-48 object-cover bg-[#111]">
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="flex justify-end gap-3 mt-6 pt-6 border-t border-[#222]">
+          <button type="button" class="btn btn-ghost" @click="closeModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" :disabled="uploadingImg">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const { createApp } = Vue;
+
+  createApp({
+    data() {
+      return {
+        session: null,
+        loginEmail: '',
+        loginPassword: '',
+        authError: '',
+        loading: false,
+        loadingData: false,
+        currentTab: 'works',
+        toast: { show: false, message: '', isError: false },
+        toastTimeout: null,
+        
+        items: {
+          works: [],
+          projects: [],
+          exhibitions: []
+        },
+
+        settings: {
+          hero_title: '',
+          about_subtitle: '',
+          contact_email: ''
+        },
+
+        modal: {
+          isOpen: false,
+          type: '',
+          isEditing: false,
+          id: null,
+          form: {}
+        },
+        
+        isDragging: false,
+        uploadingImg: false
+      }
+    },
+
+    async mounted() {
+      // Check session
+      const { data: { session } } = await window.supabase.auth.getSession();
+      this.session = session;
+
+      window.supabase.auth.onAuthStateChange((_event, session) => {
+        this.session = session;
+        if (session) this.fetchData();
+      });
+
+      if (this.session) this.fetchData();
+    },
+
+    watch: {
+      currentTab() {
+        if(this.session) this.fetchData();
+      }
+    },
+
+    methods: {
+      showToast(msg, isErr = false) {
+        this.toast.message = msg;
+        this.toast.isError = isErr;
+        this.toast.show = true;
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => this.toast.show = false, 3000);
+      },
+
+      getPublicUrl(path) {
+        if (!path) return '';
+        if (path.startsWith('http')) return path; // legacy local paths or absolute URLs
+        const { data } = window.supabase.storage.from('media').getPublicUrl(path);
+        return data.publicUrl;
+      },
+
+      // --- AUTH ---
+      async handleLogin() {
+        this.loading = true;
+        this.authError = '';
+        const { error } = await window.supabase.auth.signInWithPassword({
+          email: this.loginEmail,
+          password: this.loginPassword,
+        });
+        if (error) this.authError = error.message;
+        else this.loginPassword = '';
+        this.loading = false;
+      },
+
+      async handleLogout() {
+        await window.supabase.auth.signOut();
+      },
+
+      // --- DATA FETCHING ---
+      async fetchData() {
+        this.loadingData = true;
+        if (['works', 'projects', 'exhibitions'].includes(this.currentTab)) {
+          const { data, error } = await window.supabase
+            .from(this.currentTab)
+            .select('*')
+            .order('created_at', { ascending: false });
+          if (error) this.showToast('Error cargando ' + this.currentTab, true);
+          else this.items[this.currentTab] = data;
+        } else if (this.currentTab === 'settings') {
+          const { data, error } = await window.supabase.from('site_settings').select('*');
+          if (!error && data) {
+            data.forEach(item => {
+              if (this.settings.hasOwnProperty(item.key)) {
+                this.settings[item.key] = item.value;
+              }
+            });
+          }
+        }
+        this.loadingData = false;
+      },
+
+      async saveSettings() {
+        this.showToast('Guardando...');
+        for (const [key, value] of Object.entries(this.settings)) {
+          await window.supabase
+            .from('site_settings')
+            .upsert({ key, value, updated_at: new Date() }, { onConflict: 'key' });
+        }
+        this.showToast('Textos guardados correctamente');
+      },
+
+      // --- CRUD ---
+      openModal(type, item = null) {
+        this.modal.type = type;
+        this.modal.isEditing = !!item;
+        this.modal.id = item ? item.id : null;
+        this.modal.form = item ? { ...item } : {};
+        this.modal.isOpen = true;
+      },
+
+      closeModal() {
+        this.modal.isOpen = false;
+        this.modal.form = {};
+      },
+
+      async saveModalItem() {
+        this.showToast('Guardando...');
+        const payload = { ...this.modal.form };
+        
+        let error;
+        if (this.modal.isEditing) {
+          const { error: err } = await window.supabase.from(this.modal.type).update(payload).eq('id', this.modal.id);
+          error = err;
+        } else {
+          const { error: err } = await window.supabase.from(this.modal.type).insert([payload]);
+          error = err;
+        }
+
+        if (error) {
+          this.showToast(error.message, true);
+        } else {
+          this.showToast('Guardado correctamente');
+          this.closeModal();
+          this.fetchData();
+        }
+      },
+
+      async deleteItem(type, id) {
+        if (!confirm('¿Seguro que quieres borrar este elemento permanentemente?')) return;
+        const { error } = await window.supabase.from(type).delete().eq('id', id);
+        if (error) this.showToast(error.message, true);
+        else {
+          this.showToast('Eliminado');
+          this.fetchData();
+        }
+      },
+
+      // --- FILE UPLOAD ---
+      handleDrop(e) {
+        this.isDragging = false;
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          this.uploadToSupabase(e.dataTransfer.files[0]);
+        }
+      },
+      handleFileSelect(e) {
+        if (e.target.files && e.target.files[0]) {
+          this.uploadToSupabase(e.target.files[0]);
+        }
+      },
+      async uploadToSupabase(file) {
+        this.uploadingImg = true;
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Math.random()}.${fileExt}`;
+        const filePath = `${this.modal.type}/${fileName}`; // Upload to a folder based on type
+
+        const { data, error } = await window.supabase.storage
+          .from('media')
+          .upload(filePath, file);
+
+        if (error) {
+          this.showToast(error.message, true);
+        } else {
+          this.modal.form.image = data.path;
+          this.showToast('Imagen subida con éxito');
+        }
+        this.uploadingImg = false;
+      }
+    }
+  }).mount('#app')
+</script>
+</body>
+</html>

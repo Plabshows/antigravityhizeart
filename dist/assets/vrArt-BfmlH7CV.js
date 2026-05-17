@@ -1,0 +1,1 @@
+import"./main-WINFEJL1.js";import{n as e}from"./cards-BMaHmZh8.js";async function t(){try{let t=(await(await fetch(`/data/works.json`)).json()).filter(e=>e.category===`VR Art`),n=document.getElementById(`vr-grid`);n.innerHTML=t.map(e).join(``)}catch(e){console.error(`Error loading VR data:`,e)}}document.addEventListener(`DOMContentLoaded`,t);

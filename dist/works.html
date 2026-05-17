@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Selected Works | Hize Art</title>
+    <meta name="description" content="Explore the full catalog of Hize's contemporary artworks, including canvases, murals, and digital pieces." />
+    <link rel="canonical" href="https://hizeart.com/works.html" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hizeart.com/works.html" />
+    <meta property="og:title" content="Selected Works | Hize Art" />
+    <meta property="og:description" content="Explore the full catalog of Hize's contemporary artworks." />
+    <meta property="og:image" content="https://hizeart.com/assets/images/canvas/golf3-qub5itvohwwchco6fomwbm7gxn1yett7g1jj2hnh3s.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://hizeart.com/works.html" />
+    <meta property="twitter:title" content="Selected Works | Hize Art" />
+    <meta property="twitter:description" content="Explore the full catalog of Hize's contemporary artworks." />
+    <meta property="twitter:image" content="https://hizeart.com/assets/images/canvas/golf3-qub5itvohwwchco6fomwbm7gxn1yett7g1jj2hnh3s.png" />
+    <style>
+      .filters {
+        display: flex;
+        gap: var(--s-2);
+        margin-bottom: var(--s-6);
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        background: transparent;
+        border: 1px solid var(--c-black);
+        padding: var(--s-1) var(--s-2);
+        font-family: var(--f-heading);
+        text-transform: uppercase;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .filter-btn.active, .filter-btn:hover {
+        background: var(--c-black);
+        color: var(--c-white);
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/works-JQF8t7_c.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/main-WINFEJL1.js">
+    <link rel="modulepreload" crossorigin href="/assets/cards-BMaHmZh8.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-BGOJYxgv.css">
+  </head>
+  <body>
+    <header id="site-header"></header>
+    
+    <section class="page-hero" style="background-image: url('/assets/images/canvas/golf3-qub5itvohwwchco6fomwbm7gxn1yett7g1jj2hnh3s.png');">
+      <div class="container">
+        <h1>Selected Works</h1>
+      </div>
+    </section>
+
+    <main class="container section" style="padding-top: 0;">
+      
+      <div class="filters" id="works-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="Canvas">Canvas</button>
+        <button class="filter-btn" data-filter="VR Art">VR Art</button>
+      </div>
+
+      <div id="works-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-8);">
+        <!-- Injected via JS -->
+      </div>
+    </main>
+
+  </body>
+</html>

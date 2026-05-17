@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exhibitions by Hize | International Projects & Collaborations</title>
+  <meta name="description" content="Explore selected exhibitions, international projects, murals and collaborations by Spanish contemporary urban artist Hize." />
+  <link rel="canonical" href="https://hizeart.com/exhibitions.html" />
+  <meta property="og:image" content="https://hizeart.com/assets/images/canvas/golf-2-qub5l0u4fzwfklhhmmrk52a6u08sdeinqwcbdqeel4.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/src/tailwind.config.js"></script>
+  <style>
+    body { background-color:#F9F9F7; color:#000; font-family:'Hanken Grotesk',sans-serif; }
+    .section-label { font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#4a4a4a; }
+    .btn-solid { display:inline-flex; align-items:center; justify-content:center; background:#000; color:#fff; padding:14px 32px; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; transition:all 0.2s; }
+    .btn-solid:hover { background:#E24A3B; }
+  </style>
+</head>
+<body>
+
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 pt-12 pb-16">
+    <p class="section-label mb-4">Exhibitions &amp; Collaborations</p>
+    <h1 class="font-sans font-bold text-black mb-4" style="font-size:clamp(32px,5vw,64px);line-height:1.05;letter-spacing:-0.03em;">International projects, exhibitions and collaborations.</h1>
+    <p class="font-serif text-[#4a4a4a] max-w-2xl" style="font-size:19px;line-height:1.7;">A timeline of selected cultural contexts, brand collaborations, mural projects and VR Art performances.</p>
+  </section>
+
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 pb-24">
+    <div id="exhibitions-list" class="space-y-0">
+      <!-- Injected by Supabase -->
+    </div>
+  </section>
+
+  <script type="module">
+    import { setupNav, setupFooter } from '/src/shared.js';
+    import { supabase } from '/src/supabase-client.js';
+
+    setupNav();
+    setupFooter();
+
+    async function loadExhibitions() {
+      const container = document.getElementById('exhibitions-list');
+      try {
+        const { data: exhibitions, error } = await supabase.from('exhibitions').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        
+        container.innerHTML = (exhibitions || []).map((ex, index, arr) => `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 py-8 border-t ${index === arr.length - 1 ? 'border-b' : ''} border-[#e0e0e0] items-start">
+            <div class="md:col-span-3">
+              <p class="section-label mb-1">${ex.type || 'Exhibition'}</p>
+              <p class="section-label text-black">${ex.location || ''}</p>
+            </div>
+            <div class="md:col-span-9">
+              <h3 class="font-sans font-bold text-black mb-2" style="font-size:20px;">${ex.title}</h3>
+              <p class="font-serif text-[#4a4a4a]" style="font-size:17px;line-height:1.7;">${ex.description || ''}</p>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading exhibitions:', err);
+      }
+    }
+    
+    loadExhibitions();
+  </script>
+</body>
+</html>

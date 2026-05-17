@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abstract Graffiti Paintings by Hize</title>
+  <meta name="description" content="Explore original canvas works by Hize, combining graffiti structure, movement, colour and abstract contemporary composition." />
+  <link rel="canonical" href="https://hizeart.com/works.html" />
+  <meta property="og:image" content="https://hizeart.com/assets/images/canvas/golf-2-qub5l0u4fzwfklhhmmrk52a6u08sdeinqwcbdqeel4.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/src/tailwind.config.js"></script>
+  <style>
+    body { background-color: #F9F9F7; color: #000; font-family: 'Hanken Grotesk', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24; }
+    .section-label { font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#4a4a4a; }
+    .btn-outline { display:inline-flex; align-items:center; justify-content:center; border:1px solid #000; padding:12px 24px; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; transition:all 0.2s ease; }
+    .btn-outline:hover { background:#000; color:#fff; }
+    .btn-solid { display:inline-flex; align-items:center; justify-content:center; background:#000; color:#fff; padding:12px 24px; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; transition:all 0.2s ease; }
+    .btn-solid:hover { background:#E24A3B; }
+    .filter-btn.active { background:#000; color:#fff; }
+    .work-card img { transition: transform 0.6s ease; }
+    .work-card:hover img { transform: scale(1.04); }
+  </style>
+</head>
+<body>
+
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 pt-12 pb-8">
+    <h1 class="font-sans font-bold text-black mb-4" style="font-size:clamp(32px,5vw,64px);line-height:1.05;letter-spacing:-0.03em;">Abstract Graffiti Paintings by Hize</h1>
+    <p class="font-serif text-[#4a4a4a] max-w-2xl" style="font-size:19px;line-height:1.7;">Explore original canvas works by Hize, combining graffiti structure, movement, colour and abstract contemporary composition.</p>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 mb-10">
+    <div class="flex flex-wrap gap-2" id="filter-bar">
+      <button data-cat="all" class="filter-btn active btn-outline" style="font-size:11px;">All Works</button>
+      <button data-cat="canvas" class="filter-btn btn-outline" style="font-size:11px;">Canvas</button>
+      <button data-cat="mural" class="filter-btn btn-outline" style="font-size:11px;">Murals</button>
+      <button data-cat="vr" class="filter-btn btn-outline" style="font-size:11px;">VR Art</button>
+      <button data-cat="available" class="filter-btn btn-outline" style="font-size:11px;">Available</button>
+    </div>
+  </section>
+
+  <!-- Works Grid -->
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 pb-24">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="works-grid"></div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-black py-20">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-10 text-center">
+      <p class="section-label text-white/40 mb-5">Enquiries</p>
+      <p class="font-serif text-white/80 max-w-lg mx-auto mb-8" style="font-size:20px;line-height:1.7;">Request available works, dimensions, prices on request and collector details.</p>
+      <a href="/contact.html?type=available-artwork" class="btn-solid">Request Catalogue</a>
+    </div>
+  </section>
+
+  <script type="module">
+    import { setupNav, setupFooter } from '/src/shared.js';
+    import { supabase } from '/src/supabase-client.js';
+
+    setupNav();
+    setupFooter();
+
+    const grid = document.getElementById('works-grid');
+    const filterBar = document.getElementById('filter-bar');
+    let currentCat = 'all';
+    let works = [];
+
+    function getPublicUrl(path) {
+      if (!path) return '';
+      if (path.startsWith('http') || path.startsWith('/assets')) return path;
+      const { data } = supabase.storage.from('media').getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    async function loadAndRender() {
+      try {
+        const { data, error } = await supabase.from('works').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        works = data || [];
+        renderWorks();
+      } catch (err) {
+        console.error('Error loading works:', err);
+      }
+    }
+
+    function renderWorks() {
+      let filtered = works;
+      if (currentCat === 'available') filtered = works.filter(w => w.availability === 'Available');
+      else if (currentCat !== 'all') filtered = works.filter(w => (w.category || '').toLowerCase() === currentCat);
+      else if (currentCat === 'vr') filtered = works.filter(w => (w.category || '').toLowerCase() === 'vr art');
+      
+      grid.innerHTML = filtered.map(w => {
+        const isAvailable = w.availability === 'Available';
+        return `
+        <a href="/contact.html?work=${w.id}" class="work-card group block">
+          <div class="overflow-hidden mb-4 aspect-[4/5] bg-[#eee]">
+            <img src="${getPublicUrl(w.image)}" alt="${w.title}" class="w-full h-full object-cover bg-[#111]" loading="lazy" />
+          </div>
+          <div class="border-t border-[#e0e0e0] pt-3">
+            <h3 class="font-sans font-semibold text-black mb-1" style="font-size:16px;">${w.title || 'Untitled'}</h3>
+            <p class="section-label text-[#4a4a4a] mb-2">${w.technique || ''} · ${w.year || ''}</p>
+            ${isAvailable
+              ? `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 bg-[#E24A3B] rounded-full"></span><span class="section-label text-[#E24A3B]">Available</span></span>`
+              : `<span class="section-label text-[#4a4a4a] opacity-50">${w.availability || 'Sold'}</span>`}
+            <span class="block mt-3 inline-flex items-center gap-1 font-sans font-bold uppercase tracking-[0.10em] text-[11px] text-black hover:text-[#E24A3B] transition-colors">
+              ${isAvailable ? 'Enquire' : 'View Work'} <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+            </span>
+          </div>
+        </a>`;
+      }).join('');
+    }
+
+    filterBar.addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      renderWorks();
+    });
+
+    loadAndRender();
+  </script>
+</body>
+</html>

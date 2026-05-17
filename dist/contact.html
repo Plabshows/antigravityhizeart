@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact | Hize Art</title>
+    <meta name="description" content="Contact contemporary artist Hize for commissions, available works, and inquiries." />
+    <link rel="canonical" href="https://hizeart.com/contact.html" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hizeart.com/contact.html" />
+    <meta property="og:title" content="Contact | Hize Art" />
+    <meta property="og:description" content="Contact Hize for commissions and inquiries." />
+    <meta property="og:image" content="https://hizeart.com/assets/images/about/retocadapuerto-qub5q36t9uu24y4m1tl6ks9m2r9zuoml3ywihew120.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://hizeart.com/contact.html" />
+    <meta property="twitter:title" content="Contact | Hize Art" />
+    <meta property="twitter:description" content="Contact Hize for commissions and inquiries." />
+    <meta property="twitter:image" content="https://hizeart.com/assets/images/about/retocadapuerto-qub5q36t9uu24y4m1tl6ks9m2r9zuoml3ywihew120.png" />
+    <style>
+      .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-4);
+        max-width: 600px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-1);
+      }
+      .form-group label {
+        font-family: var(--f-heading);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .form-group input, .form-group textarea, .form-group select {
+        padding: var(--s-2);
+        border: 1px solid var(--c-black);
+        background: transparent;
+        font-family: var(--f-body);
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s ease;
+      }
+      .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+        border-color: var(--c-hize-red);
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/main-WINFEJL1.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-BGOJYxgv.css">
+  </head>
+  <body>
+    <main class="container section">
+      <div style="display: grid; grid-template-columns: 1fr; gap: var(--s-8);">
+        <div>
+          <h1 style="margin-bottom: var(--s-4);">Get in Touch</h1>
+          <p class="text-body" style="font-size: 1.25rem; max-width: 500px; margin-bottom: var(--s-6);">
+            For inquiries regarding available works, special commissions, or press, please fill out the form or reach out via email.
+          </p>
+          
+          <div style="margin-bottom: var(--s-6);">
+            <p class="label-caps">Email</p>
+            <a href="mailto:info@hizeart.com" class="text-body" style="font-size: 1.25rem;">info@hizeart.com</a>
+          </div>
+        </div>
+
+        <div>
+          <!-- REPLACE THIS PLACEHOLDER WITH THE REAL FORMSPREE ENDPOINT BEFORE LAUNCH -->
+          <form class="contact-form" action="https://formspree.io/f/placeholder" method="POST" id="contactForm">
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" required placeholder="Your full name" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required placeholder="your@email.com" />
+            </div>
+            <div class="form-group">
+              <label for="enquiry-type">Type of Enquiry</label>
+              <select id="enquiry-type" name="enquiry-type" required>
+                <option value="" disabled selected>Select an option</option>
+                <option value="artwork-acquisition">Artwork Acquisition</option>
+                <option value="mural-commission">Mural Commission</option>
+                <option value="press-collaboration">Press & Collaboration</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="5" required placeholder="Tell us more about your inquiry..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-accent" style="align-self: flex-start;">Send Inquiry</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert('Thank you for your message. We will get back to you shortly.');
+      });
+    </script>
+  </body>
+</html>

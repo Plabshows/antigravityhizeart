@@ -1,0 +1,1 @@
+import"./main-WINFEJL1.js";import{t as e}from"./cards-BMaHmZh8.js";async function t(){try{let t=await(await fetch(`/data/projects.json`)).json(),n=document.getElementById(`projects-grid`);n.innerHTML=t.map(e).join(``)}catch(e){console.error(`Error loading projects data:`,e)}}document.addEventListener(`DOMContentLoaded`,t);

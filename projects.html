@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects by Hize | Exhibitions, Murals & Collaborations</title>
+  <meta name="description" content="Explore selected projects, exhibitions, murals and collaborations by Spanish urban artist Hize." />
+  <link rel="canonical" href="https://hizeart.com/projects.html" />
+  <meta property="og:image" content="https://hizeart.com/assets/images/murals/STREETXO-2-qub5pcvbyhu13v6ubi7mmywpfyvpv5q3ocmx1nz1w8.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/src/tailwind.config.js"></script>
+  <style>
+    body { background-color:#F9F9F7; color:#000; font-family:'Hanken Grotesk',sans-serif; }
+    .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24; }
+    .section-label { font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#4a4a4a; }
+    .btn-solid { display:inline-flex; align-items:center; justify-content:center; background:#000; color:#fff; padding:14px 32px; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; transition:all 0.2s; }
+    .btn-solid:hover { background:#E24A3B; }
+    .project-img { transition: transform 0.7s ease; }
+    .group:hover .project-img { transform: scale(1.04); }
+  </style>
+</head>
+<body>
+
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 pt-12 pb-16">
+    <h1 class="font-sans font-bold text-black mb-4" style="font-size:clamp(32px,5vw,64px);line-height:1.05;letter-spacing:-0.03em;">Selected Projects &amp; Case Studies</h1>
+  </section>
+
+  <section class="max-w-[1400px] mx-auto px-5 md:px-10 pb-24">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10" id="projects-grid"></div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-black py-20">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-10 text-center">
+      <h2 class="font-sans font-bold text-white mb-6" style="font-size:clamp(24px,3.5vw,40px);line-height:1.2;letter-spacing:-0.02em;">Elevate your space with a bespoke intervention.</h2>
+      <a href="/contact.html?type=brand-collaboration" class="btn-solid">Commission a similar project</a>
+    </div>
+  </section>
+
+  <script type="module">
+    import { setupNav, setupFooter } from '/src/shared.js';
+    import { supabase } from '/src/supabase-client.js';
+
+    setupNav();
+    setupFooter();
+
+    function getPublicUrl(path) {
+      if (!path) return '';
+      if (path.startsWith('http') || path.startsWith('/assets')) return path;
+      const { data } = supabase.storage.from('media').getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    async function loadProjects() {
+      const grid = document.getElementById('projects-grid');
+      try {
+        const { data: projects, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        
+        grid.innerHTML = (projects || []).map(p => `
+          <a href="/contact.html?project=${p.id}" class="group block">
+            <div class="overflow-hidden mb-5 aspect-[4/3] bg-[#eee]">
+              <img class="project-img w-full h-full object-cover" src="${getPublicUrl(p.mainImage || p.image)}" alt="${p.title}" loading="lazy" />
+            </div>
+            <div class="border-t border-[#e0e0e0] pt-4">
+              <h3 class="font-sans font-bold text-black mb-2" style="font-size:18px;">${p.title}</h3>
+              <p class="font-serif text-[#4a4a4a] mb-3" style="font-size:15px;line-height:1.6;">${p.description || ''}</p>
+              <span class="inline-flex items-center gap-1 font-sans font-bold uppercase tracking-[0.10em] text-[11px] text-black hover:text-[#E24A3B] transition-colors">View Project <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span></span>
+            </div>
+          </a>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading projects:', err);
+      }
+    }
+    loadProjects();
+  </script>
+</body>
+</html>
